@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>채팅방</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#667eea" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+  <style>
+    /* 버튼 공통 스타일 */
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 30px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 8px rgba(255, 81, 47, 0.3);
+      user-select: none;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 14px rgba(221, 36, 118, 0.6);
+    }
+
+    .btn-create-room {
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      color: white;
+    }
+    .btn-confirm {
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: white;
+      width: 100%;
+    }
+    .btn-cancel {
+      background: linear-gradient(135deg, #757f9a, #d7dde8);
+      color: #333;
+      width: 100%;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- 닉네임 입력 -->
+    <div id="nickname-section" class="card">
+      <h2>닉네임 입력</h2>
+      <input type="text" id="nickname-input" placeholder="닉네임을 입력하세요" />
+      <input type="file" id="profile-image-input" accept="image/*" />
+      <button class="btn-confirm" onclick="saveNickname()">확인</button>
+    </div>
+
+    <!-- 채팅방 목록 -->
+    <div id="room-selection" class="card hidden">
+      <div class="header">
+        <h2>채팅방 목록</h2>
+        <button class="btn-create-room" onclick="showCreateRoomForm()">➕ 방 만들기</button>
+      </div>
+      <input type="text" id="search-room" placeholder="채팅방 검색..." />
+      <div id="room-list-container" class="room-list-container"></div>
+    </div>
+
+    <!-- 채팅방 생성 -->
+    <div id="create-room-form" class="card hidden">
+      <h2>새 채팅방 만들기</h2>
+      <input type="text" id="new-room-name" placeholder="방 이름 입력" />
+      <input type="text" id="new-room-password" placeholder="비밀번호 입력" />
+      <input type="file" id="new-room-image" accept="image/*" />
+      <div class="flex gap-4 mt-4">
+        <button class="btn-create-room" onclick="createRoom()">방 만들기</button>
+        <button class="btn-cancel" onclick="cancelCreateRoom()">취소</button>
+      </div>
+    </div>
+
+    <!-- 💬 채팅 화면 -->
+    <div id="chat-section" class="chat-layout hidden">
+      <!-- 사이드바 -->
+      <div class="chat-sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-title">채팅방 목록</div>
+          <button class="btn-create-room" onclick="showCreateRoomForm()">➕ 방 만들기</button>
+        </div>
+        <div class="sidebar-rooms" id="sidebar-room-list"></div>
+      </div>
+
+      <!-- 메인 채팅 -->
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <img id="chat-room-profile" class="chat-room-profile" src="https://cdn.openai.com/chat-plugins/images/person-placeholder.png" alt="채팅방 프로필">
+            <div class="chat-room-title" id="chat-room-title">채팅방</div>
+          </div>
+          <button class="back-button" onclick="exitRoom()">&#x276E;</button>
+        </div>
+
+        <div id="chat-box" class="chat-box"></div>
+        <div id="typing-indicator" class="typing-indicator"></div>
+
+
+        <button class="clear-button" onclick="clearRoom()">🧹 채팅방 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+  </script>
+</body>
+</html>
